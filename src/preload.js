@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('ice', {
   launchBuild: id => ipcRenderer.invoke('builds:launch', id),
   chooseJava: () => ipcRenderer.invoke('java:choose'),
   accountStatus: () => ipcRenderer.invoke('account:status'),
+  openExternal: url => ipcRenderer.invoke('shell:openExternal', url),
   connectAccount: () => ipcRenderer.invoke('account:connect'),
   disconnectAccount: () => ipcRenderer.invoke('account:disconnect'),
   selectSkin: () => ipcRenderer.invoke('skin:select'),
