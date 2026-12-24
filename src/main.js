@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 
 app.setAppUserModelId('dev.ice.launcher');
+app.setPath('userData', path.join(app.getPath('appData'), 'IceLauncher'));
 
 const dataDir = app.getPath('userData');
 const configFile = path.join(dataDir, 'launcher.json');
