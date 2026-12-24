@@ -31,13 +31,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: IceLauncher-Windows-${{ github.run_number }}
-          path: release/IceLauncher-Setup-0.3.1.exe
+          path: release/IceLauncher-Setup-0.3.2.exe
           if-no-files-found: error
           retention-days: 14
       - name: Upload standalone IceClient JAR
         uses: actions/upload-artifact@v4
         with:
           name: IceClient-Fabric-1.21.11-${{ github.run_number }}
-          path: iceclient/build/libs/iceclient-0.1.0.jar
+          path: iceclient/build/libs/iceclient-0.1.1.jar
           if-no-files-found: error
           retention-days: 14
