@@ -328,6 +328,9 @@ async function createBuild(data) {
     installedVersionId: ''
   };
   config.builds.push(build);
+  config.selectedBuildId = id;
+  config.gameDirectory = directory;
+  config.minecraftVersion = minecraftVersion;
   await ensureGameFolders(directory);
   await persistConfig(config);
   return config.builds;
@@ -825,6 +828,15 @@ ipcMain.handle('folders:open', async (_, id) => {
   return shell.openPath(target);
 });
 ipcMain.handle('folders:choose', chooseGameDirectory);
+ipcMain.handle('shell:openExternal', async (_, value) => {
+  let parsed;
+  try { parsed = new URL(value); } catch { throw new Error('Недопустимая ссылка.'); }
+  const allowedHosts = ['microsoft.com', 'www.microsoft.com', 'login.microsoftonline.com', 'login.live.com', 'aka.ms'];
+  if (parsed.protocol !== 'https:' || !allowedHosts.includes(parsed.hostname)) {
+    throw new Error('Разрешены только официальные страницы входа Microsoft.');
+  }
+  return shell.openExternal(parsed.toString());
+});
 ipcMain.handle('iceclient:status', getIceClientStatus);
 ipcMain.handle('iceclient:install', installIceClient);
 
