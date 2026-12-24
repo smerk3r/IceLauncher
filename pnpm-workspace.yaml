@@ -1,2 +1,9 @@
 packages:
-  - "vendor/xmcl/packages/*"
+  - "vendor/xmcl/packages/asm"
+  - "vendor/xmcl/packages/core"
+  - "vendor/xmcl/packages/file-transfer"
+  - "vendor/xmcl/packages/forge-site-parser"
+  - "vendor/xmcl/packages/installer"
+  - "vendor/xmcl/packages/unzip"
+  - "vendor/xmcl/packages/user"
+  - "vendor/xmcl/packages/yauzl"
