@@ -67,3 +67,5 @@ header{border-bottom-color:#1d2b4b;color:#9eb0d0}
 .avatar{background:#1b3565;color:#d5e8ff}
 .online,.status-dot{background:#6ee0ad}
 @media(max-width:1050px){.welcome{background-position:center}.ice-art{opacity:.55}.ice-crystal{width:105px;height:105px}}
+
+.mod-symbol .ui-icon{width:21px;height:21px}.brand-icon .brand-winter-mark{width:31px;height:31px;filter:drop-shadow(0 2px 6px #77aaff55)}
