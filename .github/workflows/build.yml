@@ -7,7 +7,23 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  windows-launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - name: Build Windows NSIS installer
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IceLauncher-Windows-${{ github.run_number }}
+          path: release/*Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+  fabric-client:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,13 +34,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14'
-      - name: Build launcher and client mod
-        run: gradle :launcher:installDist :iceclient:build
+      - name: Build Fabric client mod
+        run: gradle :iceclient:build
       - uses: actions/upload-artifact@v4
         with:
-          name: IceLauncher-${{ github.run_number }}
-          path: |
-            launcher/build/install/launcher/**
-            iceclient/build/libs/*.jar
+          name: IceClient-Fabric-1.21.11-${{ github.run_number }}
+          path: iceclient/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
