@@ -9,8 +9,6 @@ const {
   MinecraftFolder,
   Version,
   launch,
-  scanLocalJava,
-  resolveJava
 } = require('@xmcl/core');
 const {
   getVersionList,
@@ -22,7 +20,9 @@ const {
   resolveMinecraftJarInstallFile,
   resolveLibraryInstallFiles,
   resolveAssetMetadataInstallManifest,
-  resolveAssetObjectInstallFiles
+  resolveAssetObjectInstallFiles,
+  scanLocalJava,
+  resolveJava
 } = require('@xmcl/installer');
 const { PublicClientApplication } = require('@azure/msal-node');
 const { MicrosoftAuthenticator, MojangClient } = require('@xmcl/user');
