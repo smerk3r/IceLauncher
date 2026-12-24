@@ -10,7 +10,7 @@ app.setPath('userData', path.join(app.getPath('appData'), 'IceLauncher'));
 const dataDir = app.getPath('userData');
 const configFile = path.join(dataDir, 'launcher.json');
 const defaultGameDir = path.join(app.getPath('appData'), '.minecraft');
-const ICECLIENT_VERSION = '0.1.0';
+const ICECLIENT_VERSION = '0.1.1';
 const ICECLIENT_FILE = 'iceclient-' + ICECLIENT_VERSION + '.jar';
 const folders = [
   { id: 'mods', label: 'Mods', description: 'Fabric mods (.jar)' },
