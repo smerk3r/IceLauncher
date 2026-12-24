@@ -20,7 +20,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: IceLauncher-Windows-${{ github.run_number }}
-          path: release/*Setup.exe
+          path: release/*.exe
           if-no-files-found: error
           retention-days: 14
   fabric-client:
