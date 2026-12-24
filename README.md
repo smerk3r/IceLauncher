@@ -34,6 +34,13 @@ Use **Game folders → Change game folder** to choose another location. Changing
 - Uninstall entry in Windows Apps & Features / Programs and Features.
 - Uninstall removes the application but preserves Minecraft worlds, mods, resource packs, game files and launcher settings.
 
+
+## Releases
+
+GitHub Releases contain the Windows setup installer and standalone Fabric client JAR. The current winter release is **v0.3.2**.
+
+Release assets are produced by the Windows CI job. The release workflow publishes v0.3.2 after a main-branch commit marked with `[release]` succeeds.
+
 ## Build the Windows installer
 Requirements: Windows, Node.js 24, JDK 21, Gradle 9.2+.
 
