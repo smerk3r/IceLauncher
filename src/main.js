@@ -449,8 +449,20 @@ async function chooseJavaPath() {
   return { javaPath: javaInfo.path, version: javaInfo.version, majorVersion: javaInfo.majorVersion };
 }
 
+function getRequiredJavaMajor(resolved) {
+  if (Number.isFinite(resolved.javaVersion?.majorVersion)) return resolved.javaVersion.majorVersion;
+  const match = String(resolved.minecraftVersion || '').match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
+  if (!match) return 21;
+  const minor = Number(match[2]);
+  const patch = Number(match[3] || 0);
+  if (minor >= 21 || (minor === 20 && patch >= 5)) return 21;
+  if (minor >= 18) return 17;
+  if (minor === 17) return 16;
+  return 8;
+}
+
 async function findJavaForVersion(resolved, config) {
-  const requiredMajor = resolved.javaVersion?.majorVersion || 21;
+  const requiredMajor = getRequiredJavaMajor(resolved);
   if (config.javaPath) {
     const selected = await resolveJava(config.javaPath, { timeout: 5000 });
     if (selected && selected.majorVersion === requiredMajor) return selected;
