@@ -98,4 +98,4 @@ GitHub Actions follows the same steps, checks the JavaScript syntax and runtime 
 
 ## Release
 
-Current target release: **v0.4.0 — Winter Edition**.
+Current release: **v0.4.0 — Winter Edition**. The Windows installer and standalone IceClient JAR are published on the [GitHub Releases page](https://github.com/smerk3r/IceLauncher/releases/tag/v0.4.0).
