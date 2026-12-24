@@ -1,18 +1,6 @@
 {
-  "name": "icelauncher",
-  "version": "0.2.0",
-  "description": "IceLauncher — Minecraft Java launcher and IceClient manager",
-  "main": "src/main.js",
-  "author": "smerk3r",
-  "license": "MIT",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
-  "devDependencies": { "electron": "34.3.0", "electron-builder": "26.0.12" },
-  "build": {
-    "appId": "dev.ice.launcher",
-    "productName": "IceLauncher",
-    "directories": { "output": "release" },
-    "files": ["src/**/*", "package.json"],
-    "win": { "target": ["nsis"], "icon": "assets/ice.ico" },
-    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "IceLauncher" }
-  }
+  "name":"icelauncher","version":"0.2.0","description":"IceLauncher Minecraft launcher","main":"src/main.js","author":"smerk3r","license":"MIT",
+  "scripts":{"start":"electron .","dist":"electron-builder --win nsis"},
+  "devDependencies":{"electron":"34.3.0","electron-builder":"26.0.12"},
+  "build":{"appId":"dev.ice.launcher","productName":"IceLauncher","directories":{"output":"release"},"files":["src/**/*","package.json"],"win":{"target":["nsis"]},"nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true,"createStartMenuShortcut":true,"shortcutName":"IceLauncher"}}
 }
