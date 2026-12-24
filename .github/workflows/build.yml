@@ -23,8 +23,26 @@ jobs:
           node-version: '24.24.0'
       - name: Build bundled Fabric client
         run: gradle :iceclient:build
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.10.0'
+          run_install: false
+      - name: Fetch pinned XMCL source workspace
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force vendor | Out-Null
+          git init vendor/xmcl
+          git -C vendor/xmcl remote add origin https://github.com/Voxelum/x-minecraft-launcher.git
+          git -C vendor/xmcl fetch --depth 1 origin 5432175703c7e2c583c10f4e1fd1a71aca7e657d
+          if ($LASTEXITCODE -ne 0) { throw "Unable to fetch pinned XMCL source revision." }
+          git -C vendor/xmcl checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Unable to checkout pinned XMCL source revision." }
+          node scripts/prepare-xmcl.cjs
+          if ($LASTEXITCODE -ne 0) { throw "Unable to prepare XMCL package entry points." }
       - name: Install launcher dependencies
-        run: npm install
+        run: pnpm install --filter "icelauncher..." --no-frozen-lockfile
+      - name: Build XMCL CommonJS runtime packages
+        run: pnpm --filter "icelauncher..." -r --if-present run build:cjs
       - name: Verify launcher runtime dependencies
         run: |
           node -e "const core=require('@xmcl/core'); const installer=require('@xmcl/installer'); const user=require('@xmcl/user'); const msal=require('@azure/msal-node'); const skin=require('skinview3d'); const required=[['core.Version.parse',core.Version?.parse],['core.launch',core.launch],['installer.getVersionList',installer.getVersionList],['installer.createDefaultNodeInstallRuntime',installer.createDefaultNodeInstallRuntime],['installer.executeInstallManifest',installer.executeInstallManifest],['installer.createFabricInstallWorkflow',installer.createFabricInstallWorkflow],['installer.scanLocalJava',installer.scanLocalJava],['installer.resolveJava',installer.resolveJava],['user.MicrosoftAuthenticator',user.MicrosoftAuthenticator],['user.MojangClient',user.MojangClient],['msal.PublicClientApplication',msal.PublicClientApplication],['skinview3d.SkinViewer',skin.SkinViewer]]; const missing=required.filter(([name,value])=>typeof value==='undefined'); if(missing.length){console.error('Missing runtime APIs:',missing.map(x=>x[0]).join(', '));process.exit(1)} console.log('Launcher runtime API smoke test passed:',required.length,'exports verified');"
@@ -32,7 +50,7 @@ jobs:
         run: node --check src/main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check src/preload.js
         shell: pwsh
       - name: Build Windows launcher installer with IceClient
-        run: npm run dist
+        run: pnpm run dist
       - name: Upload IceLauncher installer
         uses: actions/upload-artifact@v4
         with:
