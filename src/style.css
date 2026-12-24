@@ -6,3 +6,64 @@
 
 .iceclient-install-card{display:flex;align-items:center;gap:15px;background:linear-gradient(105deg,#132b36,#172127);border:1px solid #2b4c59;border-radius:12px;padding:18px;margin-bottom:16px}.iceclient-mark{width:50px;height:50px;flex-shrink:0;border-radius:12px;background:linear-gradient(145deg,#b9f1ff,#4aa6d2);display:grid;place-items:center;color:#07141b;font-size:30px;text-shadow:0 2px 6px #fff8}.iceclient-install-info{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.iceclient-install-info b{font-size:14px}.iceclient-install-info small{color:#a1b5bf;font-size:11px}.iceclient-install-info code{color:#6e8793;font:10px Consolas,monospace;overflow-wrap:anywhere}.version-tag{color:#7edcf4;font-size:10px;margin-left:6px}.iceclient-state{font-size:9px;letter-spacing:1px;font-weight:800;color:#ffc978;background:#3d3020;border:1px solid #66502d;padding:7px 9px;border-radius:20px;white-space:nowrap}.iceclient-state.is-installed{color:#85e6b5;background:#18382c;border-color:#2d6549}.iceclient-state.is-missing{color:#ffc978}.iceclient-install-card .primary:disabled{opacity:.55;cursor:not-allowed}.client-banner{margin-top:16px}.client-banner-actions{display:flex;align-items:center;gap:12px}.client-banner-actions .primary{white-space:nowrap}#iceClientMessage{display:block;color:#83dfae;font-size:11px;margin-top:12px;min-height:14px}
 @media(max-width:1050px){.iceclient-install-card{flex-wrap:wrap}.iceclient-install-info{min-width:calc(100% - 75px)}.iceclient-install-card .primary{margin-left:65px}}
+
+/* Winter 2026 visual refresh */
+:root{color:#eef4ff;background:#080d1c}
+body{background:#080d1c;color:#eef4ff}
+.sidebar{background:#080c1a;border-right-color:#1e2b4a}
+.brand-icon{background:#050914;border:1px solid #263a67;box-shadow:0 0 22px #2456a044;color:#b9d8ff}
+.brand-icon .ui-icon{width:27px;height:27px}
+.ui-icon{width:20px;height:20px;display:block;flex-shrink:0}
+.nav{color:#a7b6d2}
+.nav span{width:31px;color:#a8bddf;vertical-align:middle}
+.nav span .ui-icon{width:19px;height:19px}
+.nav:hover,.nav.active{background:linear-gradient(100deg,#204a9f,#152754);color:#fff}
+.nav.active{box-shadow:inset 3px 0 #5c9dff,0 6px 20px #123b8a33}
+main{background:radial-gradient(ellipse at 68% 7%,#142b59 0,#0a1228 38%,#080d1c 78%)}
+header{border-bottom-color:#1d2b4b;color:#9eb0d0}
+.header-right{color:#b4c7e7}
+.welcome{background:radial-gradient(ellipse at 78% 40%,#234d9b 0,#162b5b 27%,#0d1734 64%,#0b1329 100%);border-color:#2a3d70;box-shadow:0 18px 50px #03081666}
+.welcome:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.38;background-image:radial-gradient(circle at 12% 18%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 48% 23%,#b9d9ff 0 1px,transparent 1.8px),radial-gradient(circle at 87% 14%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 70% 76%,#dceaff 0 1px,transparent 1.8px);background-size:95px 84px,133px 123px,157px 111px,111px 97px}
+.welcome-copy{position:relative}
+.welcome h1{color:#f4f7ff;text-shadow:0 4px 20px #0005}
+.welcome h1 em{color:#8fbdff}
+.eyebrow,.tile strong{color:#8ab9ff}
+.primary{background:linear-gradient(120deg,#398bff,#2565e9);color:white;box-shadow:0 8px 22px #2259c955}
+.primary:hover{background:linear-gradient(120deg,#68a7ff,#367cff)}
+.secondary{background:#182746;border-color:#2d416b;color:#d4e4ff}
+.tiles .tile,.mod-row,.client-grid article,.settings-card,.folder-card{background:#101a31;border-color:#25385e;color:#eef4ff}
+.tile:hover{border-color:#6ea8ff;box-shadow:0 8px 25px #0e2d6d44}
+.tile-icon{color:#93beff}
+.tile-icon .ui-icon{width:25px;height:25px}
+.orb{background:radial-gradient(circle,#9dc7ff66,#4b83ef2b 59%,transparent 72%)}
+.ice-crystal{width:145px;height:145px;color:#d9ecff;filter:drop-shadow(0 0 20px #6aa9ff) drop-shadow(0 0 55px #3273e9)}
+.ice-crystal .ui-icon{width:100%;height:100%}
+.art-caption{color:#a9caff}
+.section-head p,.page-title p,.hint{color:#879bc2}
+.page-title h1,.section-head h2{color:#f1f5ff}
+.toolbar input,.settings-card input,.settings-card select{background:#0d1730;border-color:#2a3d67;color:#e8f1ff}
+.mod-symbol,.folder-icon,.account-avatar{background:#172a4f;color:#a8ccff}
+.mod-actions button{background:#1b3058;border-color:#344d7b;color:#c2dcff}
+.client-banner{background:linear-gradient(105deg,#142650,#111b35);border-color:#304979}
+.client-banner b,.client-banner>span{color:#9bc6ff}
+.client-banner>span .ui-icon{width:27px;height:27px}
+.client-grid article span{color:#94beff}
+.client-grid article span .ui-icon{width:23px;height:23px}
+.pill{background:#16264b;border-color:#354f83;color:#b9d4ff}
+.iceclient-install-card{background:linear-gradient(105deg,#142752,#101a32);border-color:#314a7c}
+.iceclient-mark{background:linear-gradient(145deg,#d9eaff,#5d9cfa);color:#07142f}
+.iceclient-mark .ui-icon{width:29px;height:29px}
+.iceclient-install-info small{color:#b5c5e1}
+.iceclient-install-info code{color:#95a9d2}
+.iceclient-state{color:#ffdc91;background:#382d26;border-color:#6d5137}
+.iceclient-state.is-installed{color:#a2f0c5;background:#163a32;border-color:#2d715a}
+.folder-path{background:#111e3b;border-color:#2a416f}
+.folder-path small{color:#9cc2ff}
+.folder-icon .ui-icon{width:21px;height:21px}
+.path-code,.folder-info code{color:#a3b8df}
+.account-card{background:#172749;border-color:#304a79}
+.account-avatar .ui-icon{width:22px;height:22px}
+.profile-mini{border-top-color:#23375d}
+.avatar{background:#1b3565;color:#d5e8ff}
+.online,.status-dot{background:#6ee0ad}
+@media(max-width:1050px){.welcome{background-position:center}.ice-art{opacity:.55}.ice-crystal{width:105px;height:105px}}
