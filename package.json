@@ -57,5 +57,8 @@
     "@xmcl/installer": "6.4.3",
     "@xmcl/user": "4.4.2",
     "skinview3d": "3.4.2"
+  },
+  "overrides": {
+    "@xmcl/unzip": "2.2.0"
   }
 }
