@@ -8,6 +8,7 @@ function navigate(name) {
   $('crumb').textContent = name.toUpperCase();
   if (name === 'mods') refreshMods();
   if (name === 'files') refreshFolders();
+  if (name === 'client') refreshIceClientStatus();
   if (name === 'settings') refreshAccountInfo();
 }
 
@@ -84,8 +85,54 @@ async function chooseGameFolder() {
     await window.ice.chooseGameDirectory();
     await refreshFolders();
     await refreshMods();
+    await refreshIceClientStatus();
     $('folderStatus').textContent = 'Minecraft folder updated. Existing files in the previous folder were not moved.';
   } catch (error) { showError('folderStatus', error); }
+}
+
+
+async function refreshIceClientStatus() {
+  const button = $('installIceClient');
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const status = await window.ice.getIceClientStatus();
+    $('iceClientPath').textContent = status.path;
+    if (!status.bundledAvailable) {
+      $('iceClientBadge').textContent = 'NOT BUNDLED';
+      $('iceClientStatus').textContent = 'This launcher build does not contain the IceClient JAR. Rebuild the installer with the Fabric client task.';
+      button.textContent = 'MOD NOT INCLUDED';
+      return;
+    }
+    $('iceClientBadge').textContent = status.installed ? 'INSTALLED' : 'NOT INSTALLED';
+    $('iceClientBadge').className = 'iceclient-state ' + (status.installed ? 'is-installed' : 'is-missing');
+    $('iceClientStatus').textContent = status.installed
+      ? 'IceClient v' + status.version + ' is installed in this Minecraft folder.'
+      : (status.installedVersion
+        ? 'Found an older IceClient (' + status.installedVersion + '). Update it to v' + status.version + '.'
+        : 'IceClient v' + status.version + ' is bundled and ready to install.');
+    button.textContent = status.installed ? 'REINSTALL / UPDATE' : 'INSTALL ICECLIENT';
+    button.disabled = false;
+  } catch (error) {
+    $('iceClientBadge').textContent = 'ERROR';
+    $('iceClientStatus').textContent = error.message;
+    button.textContent = 'TRY AGAIN';
+    button.disabled = false;
+  }
+}
+async function installIceClient() {
+  const button = $('installIceClient');
+  button.disabled = true;
+  button.textContent = 'INSTALLING…';
+  $('iceClientMessage').textContent = 'Copying IceClient into the selected Minecraft mods folder…';
+  try {
+    const status = await window.ice.installIceClient();
+    $('iceClientMessage').textContent = 'IceClient v' + status.version + ' installed successfully. Restart Minecraft to load it.';
+    await Promise.all([refreshIceClientStatus(), refreshMods()]);
+  } catch (error) {
+    $('iceClientMessage').textContent = 'Installation failed: ' + error.message;
+    await refreshIceClientStatus();
+  }
 }
 
 async function refreshAccountInfo() {
@@ -123,6 +170,7 @@ $('saveSettings').addEventListener('click', async () => {
 $('chooseGameFolder').addEventListener('click', chooseGameFolder);
 $('settingsChooseGameFolder').addEventListener('click', chooseGameFolder);
 $('openRootFolder').addEventListener('click', () => window.ice.openFolder('root'));
+$('installIceClient').addEventListener('click', installIceClient);
 
 (async () => {
   try {
@@ -132,7 +180,7 @@ $('openRootFolder').addEventListener('click', () => window.ice.openFolder('root'
     $('mcVersion').value = config.minecraftVersion;
     $('ram').value = String(config.ram);
     $('version').textContent = 'IceLauncher v' + version;
-    await Promise.all([refreshMods(), refreshFolders(), refreshAccountInfo()]);
+    await Promise.all([refreshMods(), refreshFolders(), refreshAccountInfo(), refreshIceClientStatus()]);
   } catch (error) {
     $('playStatus').textContent = 'Launcher initialization failed: ' + error.message;
   }
