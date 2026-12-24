@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   windows-build:
     runs-on: windows-latest
@@ -41,3 +41,30 @@ jobs:
           path: iceclient/build/libs/iceclient-0.1.1.jar
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub release
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.2
+          name: IceLauncher v0.3.2 — Winter Edition
+          target_commitish: ${{ github.sha }}
+          draft: false
+          prerelease: false
+          files: |
+            release/IceLauncher-Setup-0.3.2.exe
+            iceclient/build/libs/iceclient-0.1.1.jar
+          body: |
+            ## IceLauncher 0.3.2 — Winter Edition
+
+            - Winter-blue launcher interface inspired by the selected design.
+            - SVG interface icons and festive snowflake branding.
+            - IceClient 0.1.1 bundled inside the Windows installer.
+            - Snowflake profile badge in the in-game player list and nameplate for the configured profile.
+            - Windows installer and standalone Fabric JAR included below.
+
+            **Compatibility:** Minecraft Java 1.21.11, Fabric Loader, Java 21.
+
+            Install IceClient from the IceClient page in IceLauncher. Restart Minecraft after installing.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
