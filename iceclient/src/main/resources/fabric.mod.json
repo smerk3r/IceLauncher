@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "iceclient",
+  "version": "${version}",
+  "name": "IceClient",
+  "description": "A lightweight client-side settings GUI for IceLauncher.",
+  "authors": ["smerk3r"],
+  "environment": "client",
+  "entrypoints": { "client": ["dev.ice.client.IceClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21" }
+}
