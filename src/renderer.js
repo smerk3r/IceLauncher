@@ -1,5 +1,30 @@
 const $ = id => document.getElementById(id);
 const pages = ['home', 'mods', 'files', 'client', 'settings'];
+const ICON_PATHS = {
+  snowflake: ['M12 2v20','M2 12h20','M4.93 4.93l14.14 14.14','M4.93 19.07 19.07 4.93','M8.5 5.2 12 2l3.5 3.2','M8.5 18.8 12 22l3.5-3.2'],
+  grid: ['M4 4h6v6H4z','M14 4h6v6h-6z','M4 14h6v6H4z','M14 14h6v6h-6z'],
+  folder: ['M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+  world: ['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z','M2 12h20','M12 2a15 15 0 0 1 0 20','M12 2a15 15 0 0 0 0 20']
+};
+function createIcon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'ui-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  (ICON_PATHS[name] || ICON_PATHS.snowflake).forEach(d => {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  });
+  return svg;
+}
+
 let mods = [];
 
 function navigate(name) {
@@ -34,7 +59,7 @@ function renderMods() {
   }
   visible.forEach(mod => {
     const row = document.createElement('div'); row.className = 'mod-row';
-    const icon = document.createElement('div'); icon.className = 'mod-symbol'; icon.textContent = '❄';
+    const icon = document.createElement('div'); icon.className = 'mod-symbol'; icon.append(createIcon('snowflake'));
     const meta = document.createElement('div'); meta.className = 'mod-meta';
     const name = document.createElement('b'); name.textContent = mod.name;
     const detail = document.createElement('small'); detail.textContent = mod.file + ' • ' + (mod.enabled ? 'Enabled' : 'Disabled');
@@ -67,7 +92,7 @@ async function refreshFolders() {
     const grid = $('foldersGrid'); grid.replaceChildren();
     folders.forEach(folder => {
       const card = document.createElement('article'); card.className = 'folder-card';
-      const icon = document.createElement('div'); icon.className = 'folder-icon'; icon.textContent = folder.id === 'mods' ? '▦' : folder.id === 'saves' ? '▣' : '▤';
+      const icon = document.createElement('div'); icon.className = 'folder-icon'; icon.append(createIcon(folder.id === 'mods' ? 'grid' : folder.id === 'saves' ? 'world' : 'folder'));
       const info = document.createElement('div'); info.className = 'folder-info';
       const title = document.createElement('b'); title.textContent = folder.label;
       const desc = document.createElement('small'); desc.textContent = folder.description;
