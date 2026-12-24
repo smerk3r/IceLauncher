@@ -600,6 +600,25 @@ async function getMicrosoftAccessToken(config, allowDeviceCode) {
   return response.accessToken;
 }
 
+async function normalizedMojangFetch(input, init) {
+  const response = await fetch(input, init);
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.toLowerCase().startsWith('application/json') && contentType.toLowerCase() !== 'application/json') {
+    const headers = new Headers(response.headers);
+    headers.set('content-type', 'application/json');
+    return new Response(await response.arrayBuffer(), {
+      status: response.status,
+      statusText: response.statusText,
+      headers
+    });
+  }
+  return response;
+}
+
+function createMojangClient() {
+  return new MojangClient({ fetch: normalizedMojangFetch });
+}
+
 async function exchangeMicrosoftToken(msAccessToken) {
   const authenticator = new MicrosoftAuthenticator({ xboxDeviceTokenStorage: await getXboxDeviceStorage() });
   const { minecraftXstsResponse } = await authenticator.acquireXBoxToken(msAccessToken);
@@ -608,7 +627,7 @@ async function exchangeMicrosoftToken(msAccessToken) {
     throw new Error('Microsoft/Xbox не вернул данные для входа в Minecraft.');
   }
   const minecraft = await authenticator.loginMinecraftWithXBox(claims.uhs, minecraftXstsResponse.Token);
-  const mojang = new MojangClient();
+  const mojang = createMojangClient();
   const ownership = await mojang.checkGameOwnership(minecraft.access_token);
   const ownsMinecraft = ownership.items?.some(item => item.name === 'game_minecraft' || item.name === 'product_minecraft');
   if (!ownsMinecraft) {
@@ -732,8 +751,9 @@ async function applySkin(variant) {
   const buffer = await fs.readFile(skinPath).catch(() => null);
   if (!buffer) throw new Error('Сначала загрузи PNG-скин для предпросмотра.');
   if (!['classic', 'slim'].includes(variant)) throw new Error('Выбери модель рук Classic или Slim.');
-  await new MojangClient().setSkin('ice-skin.png', buffer, variant, session.accessToken);
-  const profile = await new MojangClient().getProfile(session.accessToken);
+  const mojang = createMojangClient();
+  await mojang.setSkin('ice-skin.png', buffer, variant, session.accessToken);
+  const profile = await mojang.getProfile(session.accessToken);
   const activeSkin = profile.skins?.find(skin => skin.state === 'ACTIVE') || profile.skins?.[0];
   session.skinUrl = activeSkin?.url || null;
   session.skinVariant = activeSkin?.variant || variant.toUpperCase();
