@@ -1,3 +1,4 @@
+const skinview3d = require('skinview3d');
 const $ = id => document.getElementById(id);
 const pages = ['home', 'builds', 'mods', 'skins', 'files', 'client', 'settings'];
 let mods = [];
@@ -533,7 +534,7 @@ function destroyViewer(viewer) {
 
 function createOneSkinViewer(canvasId, skinData) {
   const canvas = $(canvasId);
-  if (!canvas || !window.skinview3d) return null;
+  if (!canvas || !skinview3d) return null;
   const previous = canvasId === 'homeSkinViewer' ? homeSkinViewer : pageSkinViewer;
   destroyViewer(previous);
   if (!skinData) {
@@ -548,7 +549,7 @@ function createOneSkinViewer(canvasId, skinData) {
     return null;
   }
   try {
-    const viewer = new window.skinview3d.SkinViewer({
+    const viewer = new skinview3d.SkinViewer({
       canvas,
       width: canvas.clientWidth || canvas.width,
       height: canvas.clientHeight || canvas.height,
@@ -671,7 +672,7 @@ $('selectSkin').addEventListener('click', selectSkin);
 $('applySkin').addEventListener('click', applySkin);
 $('refreshSkin').addEventListener('click', refreshSkinPage);
 $('openDeviceCode').addEventListener('click', () => {
-  if (lastDeviceCode?.verificationUri) window.open(lastDeviceCode.verificationUri, '_blank', 'noopener');
+  if (lastDeviceCode?.verificationUri) window.ice.openExternal(lastDeviceCode.verificationUri);
 });
 
 (async () => {
