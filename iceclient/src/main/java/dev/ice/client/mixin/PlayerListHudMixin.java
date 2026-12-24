@@ -16,7 +16,7 @@ public abstract class PlayerListHudMixin {
             PlayerListEntry entry,
             CallbackInfoReturnable<Text> cir
     ) {
-        if (entry != null && VerifiedBadge.isVerifiedName(entry.getProfile().getName())) {
+        if (entry != null && VerifiedBadge.isVerifiedName(entry.getProfile().name())) {
             cir.setReturnValue(VerifiedBadge.decorate(cir.getReturnValue()));
         }
     }
