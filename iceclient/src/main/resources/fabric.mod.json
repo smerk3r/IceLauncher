@@ -3,9 +3,22 @@
   "id": "iceclient",
   "version": "${version}",
   "name": "IceClient",
-  "description": "A lightweight client-side settings GUI for IceLauncher.",
-  "authors": ["smerk3r"],
+  "description": "IceClient with winter profile badge and in-game settings.",
+  "authors": [
+    "smerk3r"
+  ],
   "environment": "client",
-  "entrypoints": { "client": ["dev.ice.client.IceClient"] },
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21" }
+  "entrypoints": {
+    "client": [
+      "dev.ice.client.IceClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  },
+  "mixins": [
+    "iceclient.mixins.json"
+  ]
 }
