@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('ice', {
   listFolders: () => ipcRenderer.invoke('folders:list'),
   openFolder: id => ipcRenderer.invoke('folders:open', id),
   chooseGameDirectory: () => ipcRenderer.invoke('folders:choose'),
+  getIceClientStatus: () => ipcRenderer.invoke('iceclient:status'),
+  installIceClient: () => ipcRenderer.invoke('iceclient:install'),
   getConfig: () => ipcRenderer.invoke('config:get'),
   setConfig: data => ipcRenderer.invoke('config:set', data),
   accountInfo: () => ipcRenderer.invoke('account:info'),
