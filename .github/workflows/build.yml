@@ -25,13 +25,16 @@ jobs:
         run: gradle :iceclient:build
       - name: Install launcher dependencies
         run: npm install
+      - name: Check JavaScript syntax
+        run: node --check src/main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check src/preload.js
+        shell: pwsh
       - name: Build Windows launcher installer with IceClient
         run: npm run dist
       - name: Upload IceLauncher installer
         uses: actions/upload-artifact@v4
         with:
           name: IceLauncher-Windows-${{ github.run_number }}
-          path: release/IceLauncher-Setup-0.3.2.exe
+          path: release/IceLauncher-Setup-0.4.0.exe
           if-no-files-found: error
           retention-days: 14
       - name: Upload standalone IceClient JAR
@@ -46,16 +49,23 @@ jobs:
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.2
-          name: IceLauncher v0.3.2 — Winter Edition
+          tag_name: v0.4.0
+          name: IceLauncher v0.4.0 — Winter Edition
           target_commitish: ${{ github.sha }}
           draft: false
           prerelease: false
           files: |
-            release/IceLauncher-Setup-0.3.2.exe
+            release/IceLauncher-Setup-0.4.0.exe
             iceclient/build/libs/iceclient-0.1.1.jar
           body: |
-            ## IceLauncher 0.3.2 — Winter Edition
+            ## IceLauncher 0.4.0 — Winter Edition
+
+            - Real Minecraft Java launch from IceLauncher using official Mojang version metadata.
+            - Isolated builds with separate directories, mods and saves.
+            - Official Microsoft device-code sign-in with Minecraft Java ownership check.
+            - Local skin upload, 3D preview and official profile skin application.
+            - Java version detection for legacy and modern game versions.
+            - Built-in IceClient 0.1.1 for Fabric 1.21.11.
 
             - Winter-blue launcher interface inspired by the selected design.
             - SVG interface icons and festive snowflake branding.
