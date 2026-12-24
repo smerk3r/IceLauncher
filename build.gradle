@@ -1,2 +1,0 @@
-plugins { id 'base' }
-allprojects { group = 'dev.ice'; version = '0.1.0' }
