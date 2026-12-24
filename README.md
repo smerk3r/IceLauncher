@@ -62,23 +62,31 @@ Uninstalling IceLauncher does not delete build directories, worlds, mods or acco
 
 ## Build the Windows installer
 
-Requirements: Windows, Node.js 24, JDK 21, Gradle 9.2+.
+Requirements: Windows, Node.js 24, JDK 21, Gradle 9.2+, Git and pnpm 11.10.
 
 ```powershell
-.scriptsuild.ps1
+.\scripts\build.ps1
 ```
 
-The build script compiles IceClient, installs the launcher dependencies, bundles the renderer, and creates `release/IceLauncher-Setup-0.4.0.exe`.
+The build script compiles IceClient, checks out a pinned XMCL source revision into `vendor/xmcl`, prepares the local pnpm workspace, builds XMCL's CommonJS runtime packages, bundles the renderer, and creates `release/IceLauncher-Setup-0.4.0.exe`. The external source checkout is not committed to this repository.
 
 Manual build:
 
 ```powershell
 gradle :iceclient:build
-npm install
-npm run dist
+git init vendor/xmcl
+git -C vendor/xmcl remote add origin https://github.com/Voxelum/x-minecraft-launcher.git
+git -C vendor/xmcl fetch --depth 1 origin 5432175703c7e2c583c10f4e1fd1a71aca7e657d
+git -C vendor/xmcl checkout --detach FETCH_HEAD
+node scripts/prepare-xmcl.cjs
+pnpm install --filter "icelauncher..." --no-frozen-lockfile
+pnpm --filter "icelauncher..." -r --if-present run build:cjs
+pnpm run dist
 ```
 
-GitHub Actions also checks the JavaScript syntax, builds the Fabric JAR and Windows installer, and uploads both artifacts. A main-branch commit marked with `[release]` publishes the GitHub Release.
+XMCL is built from a pinned source workspace because the matching published packages contain unresolved `workspace:` dependency references for npm consumers. Keeping the package graph local avoids relying on those broken published dependency manifests.
+
+GitHub Actions follows the same steps, checks the JavaScript syntax and runtime exports, then uploads the Windows installer and standalone Fabric JAR. A main-branch commit marked with `[release]` publishes the GitHub Release.
 
 ## Known requirements and limitations
 
