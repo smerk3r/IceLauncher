@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
+const { constants: fsConstants } = require('node:fs');
 
 app.setAppUserModelId('dev.ice.launcher');
 app.setPath('userData', path.join(app.getPath('appData'), 'IceLauncher'));
@@ -9,6 +10,8 @@ app.setPath('userData', path.join(app.getPath('appData'), 'IceLauncher'));
 const dataDir = app.getPath('userData');
 const configFile = path.join(dataDir, 'launcher.json');
 const defaultGameDir = path.join(app.getPath('appData'), '.minecraft');
+const ICECLIENT_VERSION = '0.1.0';
+const ICECLIENT_FILE = 'iceclient-' + ICECLIENT_VERSION + '.jar';
 const folders = [
   { id: 'mods', label: 'Mods', description: 'Fabric mods (.jar)' },
   { id: 'config', label: 'Config', description: 'Minecraft and mod settings' },
@@ -24,11 +27,8 @@ let win;
 
 async function readConfig() {
   let config;
-  try {
-    config = JSON.parse(await fs.readFile(configFile, 'utf8'));
-  } catch {
-    config = { nickname: 'Player', minecraftVersion: '1.21.11', ram: 4096, gameDirectory: defaultGameDir };
-  }
+  try { config = JSON.parse(await fs.readFile(configFile, 'utf8')); }
+  catch { config = { nickname: 'Player', minecraftVersion: '1.21.11', ram: 4096, gameDirectory: defaultGameDir }; }
   if (typeof config.gameDirectory !== 'string' || !config.gameDirectory.trim()) config.gameDirectory = defaultGameDir;
   config.gameDirectory = path.resolve(config.gameDirectory);
   if (!/^[A-Za-z0-9_]{1,16}$/.test(config.nickname || '')) config.nickname = 'Player';
@@ -40,48 +40,92 @@ async function persistConfig(config) {
   await fs.mkdir(dataDir, { recursive: true });
   await fs.writeFile(configFile, JSON.stringify(config, null, 2), 'utf8');
 }
-
 async function ensureGameFolders(config) {
-  const root = config.gameDirectory;
-  await fs.mkdir(root, { recursive: true });
-  await Promise.all(folders.map(folder => fs.mkdir(path.join(root, folder.id), { recursive: true })));
-  return root;
+  await fs.mkdir(config.gameDirectory, { recursive: true });
+  await Promise.all(folders.map(folder => fs.mkdir(path.join(config.gameDirectory, folder.id), { recursive: true })));
+  return config.gameDirectory;
 }
-
 async function getReadyConfig() {
   const config = await readConfig();
   await ensureGameFolders(config);
   await persistConfig(config);
   return config;
 }
-
 async function modsPath() {
   const config = await getReadyConfig();
   return path.join(config.gameDirectory, 'mods');
+}
+
+function getBundledIceClientPath() {
+  if (app.isPackaged) return path.join(process.resourcesPath, 'iceclient', ICECLIENT_FILE);
+  return path.resolve(__dirname, '..', 'iceclient', 'build', 'libs', ICECLIENT_FILE);
+}
+
+async function getIceClientStatus() {
+  const dir = await modsPath();
+  const bundledPath = getBundledIceClientPath();
+  let bundledAvailable = false;
+  try { await fs.access(bundledPath); bundledAvailable = true; } catch {}
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const installedFiles = entries
+    .filter(entry => entry.isFile() && /^iceclient(?:-\d+\.\d+\.\d+)?\.jar$/i.test(entry.name))
+    .map(entry => entry.name);
+  const installed = installedFiles.includes(ICECLIENT_FILE);
+  const oldFile = installedFiles.find(name => name !== ICECLIENT_FILE);
+  return {
+    version: ICECLIENT_VERSION,
+    bundledAvailable,
+    installed,
+    installedVersion: installed ? ICECLIENT_VERSION : oldFile ? (oldFile.match(/-(\d+\.\d+\.\d+)\.jar$/i) || [null, 'unknown'])[1] : null,
+    needsUpdate: bundledAvailable && !installed,
+    path: path.join(dir, ICECLIENT_FILE),
+    gameDirectory: (await getReadyConfig()).gameDirectory
+  };
+}
+
+async function installIceClient() {
+  const config = await getReadyConfig();
+  if (config.minecraftVersion !== '1.21.11') throw new Error('This IceClient build supports Minecraft 1.21.11 only.');
+  const source = getBundledIceClientPath();
+  try { await fs.access(source); }
+  catch { throw new Error('IceClient is not included in this launcher build. Build :iceclient:build before packaging IceLauncher.'); }
+
+  const dir = path.join(config.gameDirectory, 'mods');
+  await fs.mkdir(dir, { recursive: true });
+  const target = path.join(dir, ICECLIENT_FILE);
+  const temp = target + '.installing';
+  try {
+    await fs.copyFile(source, temp);
+    await fs.rename(temp, target);
+  } catch (error) {
+    await fs.rm(temp, { force: true }).catch(() => {});
+    throw error;
+  }
+
+  // Remove only older IceClient-named JARs to avoid duplicate mod IDs.
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isFile() && /^iceclient(?:-\d+\.\d+\.\d+)?\.jar$/i.test(entry.name) && entry.name !== ICECLIENT_FILE) {
+      await fs.rm(path.join(dir, entry.name), { force: true });
+    }
+  }
+  return getIceClientStatus();
 }
 
 async function listMods() {
   const dir = await modsPath();
   const entries = await fs.readdir(dir, { withFileTypes: true });
   return entries.filter(entry => entry.isFile() && (entry.name.endsWith('.jar') || entry.name.endsWith('.jar.disabled')))
-    .map(entry => ({
-      file: entry.name,
-      name: entry.name.replace(/\.jar(?:\.disabled)?$/, ''),
-      enabled: entry.name.endsWith('.jar')
-    })).sort((a, b) => a.name.localeCompare(b.name));
+    .map(entry => ({ file: entry.name, name: entry.name.replace(/\.jar(?:\.disabled)?$/, ''), enabled: entry.name.endsWith('.jar') }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
-
 function validateModName(name) {
   if (typeof name !== 'string' || path.basename(name) !== name || !/^[\w .()+-]+\.jar(?:\.disabled)?$/.test(name)) {
     throw new Error('Invalid mod filename');
   }
   return name;
 }
-
-async function safeModPath(name) {
-  validateModName(name);
-  return path.join(await modsPath(), name);
-}
+async function safeModPath(name) { validateModName(name); return path.join(await modsPath(), name); }
 
 async function chooseGameDirectory() {
   const config = await getReadyConfig();
@@ -101,24 +145,16 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1260, height: 800, minWidth: 1000, minHeight: 660,
     backgroundColor: '#0b0f13', title: 'IceLauncher', autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true, nodeIntegration: false, sandbox: true
-    }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.loadFile(path.join(__dirname, 'index.html'));
 }
-
 app.whenReady().then(async () => {
   await getReadyConfig();
   createWindow();
-  app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().length) createWindow();
-  });
+  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 ipcMain.handle('mods:list', listMods);
 ipcMain.handle('mods:add', async () => {
@@ -134,7 +170,7 @@ ipcMain.handle('mods:add', async () => {
     let target = path.join(dir, path.basename(source));
     let index = 2;
     while (true) {
-      try { await fs.copyFile(source, target, require('node:fs').constants.COPYFILE_EXCL); break; }
+      try { await fs.copyFile(source, target, fsConstants.COPYFILE_EXCL); break; }
       catch (error) {
         if (error.code !== 'EEXIST') throw error;
         target = path.join(dir, base + ' (' + index++ + ')' + ext);
@@ -159,10 +195,7 @@ ipcMain.handle('mods:delete', async (_, name) => {
 });
 ipcMain.handle('folders:list', async () => {
   const config = await getReadyConfig();
-  return folders.map(folder => ({
-    ...folder,
-    path: path.join(config.gameDirectory, folder.id)
-  }));
+  return folders.map(folder => ({ ...folder, path: path.join(config.gameDirectory, folder.id) }));
 });
 ipcMain.handle('folders:open', async (_, id) => {
   const config = await getReadyConfig();
@@ -174,6 +207,8 @@ ipcMain.handle('folders:open', async (_, id) => {
   return shell.openPath(target);
 });
 ipcMain.handle('folders:choose', chooseGameDirectory);
+ipcMain.handle('iceclient:status', getIceClientStatus);
+ipcMain.handle('iceclient:install', installIceClient);
 ipcMain.handle('config:get', getReadyConfig);
 ipcMain.handle('config:set', async (_, data) => {
   const config = await getReadyConfig();
@@ -188,8 +223,7 @@ ipcMain.handle('config:set', async (_, data) => {
 });
 ipcMain.handle('account:info', async () => {
   const installPath = app.isPackaged ? path.dirname(app.getPath('exe')) : 'Development mode';
-  const programRoots = [process.env.ProgramW6432, process.env.ProgramFiles, process.env['ProgramFiles(x86)']]
-    .filter(Boolean).map(value => path.resolve(value));
+  const programRoots = [process.env.ProgramW6432, process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean).map(value => path.resolve(value));
   const isMachineInstall = app.isPackaged && programRoots.some(root => {
     const relative = path.relative(root, installPath);
     return relative === '' || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
