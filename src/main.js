@@ -406,7 +406,7 @@ async function installBuild(id) {
   const resolved = await Version.parse(build.directory, versionId);
   const clientJar = resolveMinecraftJarInstallFile(resolved);
   if (!clientJar) throw new Error('Для выбранной версии не найден клиентский JAR.');
-  const assetMetadata = resolveAssetMetadataInstallManifest(resolved, folder, { useHashForAssetsIndex: true });
+  const assetMetadata = resolveAssetMetadataInstallManifest(resolved, folder);
   const initialPlan = {
     schemaVersion: 1,
     tasks: [
@@ -421,7 +421,7 @@ async function installBuild(id) {
 
   if (resolved.assetIndex) {
     sendProgress('install', 'Загружаю игровые ресурсы…', 70);
-    const assetFiles = await resolveAssetObjectInstallFiles(resolved, folder, { useHashForAssetsIndex: true });
+    const assetFiles = await resolveAssetObjectInstallFiles(resolved, folder);
     await executeInstallManifest({
       schemaVersion: 1,
       tasks: [{ id: 'minecraft-assets', type: 'files', files: assetFiles }]
