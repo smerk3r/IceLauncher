@@ -31,9 +31,6 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check src/main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check src/preload.js
         shell: pwsh
-      - name: Check JavaScript syntax
-        run: node --check src/main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check src/preload.js
-        shell: pwsh
       - name: Build Windows launcher installer with IceClient
         run: npm run dist
       - name: Upload IceLauncher installer
@@ -72,11 +69,7 @@ jobs:
             - Local skin upload, 3D preview and official profile skin application.
             - Java version detection for legacy and modern game versions.
             - Built-in IceClient 0.1.1 for Fabric 1.21.11.
-
-            - Winter-blue launcher interface inspired by the selected design.
-            - SVG interface icons and festive snowflake branding.
-            - IceClient 0.1.1 bundled inside the Windows installer.
-            - Snowflake profile badge in the in-game player list and nameplate for the configured profile.
+            - Winter-blue design, SVG icons and festive snowflake branding.
             - Windows installer and standalone Fabric JAR included below.
 
             **Compatibility:** Minecraft Java 1.21.11, Fabric Loader, Java 21.
