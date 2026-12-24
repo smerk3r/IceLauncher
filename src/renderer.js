@@ -93,6 +93,7 @@ async function refreshAccountInfo() {
     const info = await window.ice.accountInfo();
     $('accountName').textContent = info.windowsUser;
     $('accountScope').textContent = info.installScope;
+    $('installMode').textContent = info.installMode;
     $('installPath').textContent = info.installPath;
     $('appDataPath').textContent = info.appData;
     $('settingsGamePath').textContent = info.gameDirectory;
