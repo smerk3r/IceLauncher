@@ -1,6 +1,6 @@
 {
   "name": "icelauncher",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "IceLauncher — Minecraft Java launcher and IceClient manager",
   "main": "src/main.js",
   "author": "smerk3r",
@@ -44,8 +44,8 @@
     },
     "extraResources": [
       {
-        "from": "iceclient/build/libs/iceclient-0.1.0.jar",
-        "to": "iceclient/iceclient-0.1.0.jar"
+        "from": "iceclient/build/libs/iceclient-0.1.1.jar",
+        "to": "iceclient/iceclient-0.1.1.jar"
       }
     ]
   }
