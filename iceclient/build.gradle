@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
-version = '0.1.0'
+version = '0.1.1'
 base { archivesName = 'iceclient' }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
