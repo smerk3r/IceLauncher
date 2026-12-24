@@ -68,15 +68,18 @@ async function getIceClientStatus() {
   try { await fs.access(bundledPath); bundledAvailable = true; } catch {}
   const entries = await fs.readdir(dir, { withFileTypes: true });
   const installedFiles = entries
-    .filter(entry => entry.isFile() && /^iceclient(?:-\d+\.\d+\.\d+)?\.jar$/i.test(entry.name))
+    .filter(entry => entry.isFile() && /^iceclient(?:-\d+\.\d+\.\d+)?\.jar(?:\.disabled)?$/i.test(entry.name))
     .map(entry => entry.name);
   const installed = installedFiles.includes(ICECLIENT_FILE);
-  const oldFile = installedFiles.find(name => name !== ICECLIENT_FILE);
+  const disabledFile = ICECLIENT_FILE + '.disabled';
+  const disabled = installedFiles.includes(disabledFile);
+  const oldFile = installedFiles.find(name => name !== ICECLIENT_FILE && name !== disabledFile);
   return {
     version: ICECLIENT_VERSION,
     bundledAvailable,
     installed,
-    installedVersion: installed ? ICECLIENT_VERSION : oldFile ? (oldFile.match(/-(\d+\.\d+\.\d+)\.jar$/i) || [null, 'unknown'])[1] : null,
+    disabled,
+    installedVersion: installed || disabled ? ICECLIENT_VERSION : oldFile ? (oldFile.match(/-(\d+\.\d+\.\d+)\.jar$/i) || [null, 'unknown'])[1] : null,
     needsUpdate: bundledAvailable && !installed,
     path: path.join(dir, ICECLIENT_FILE),
     gameDirectory: (await getReadyConfig()).gameDirectory
@@ -105,7 +108,7 @@ async function installIceClient() {
   // Remove only older IceClient-named JARs to avoid duplicate mod IDs.
   const entries = await fs.readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
-    if (entry.isFile() && /^iceclient(?:-\d+\.\d+\.\d+)?\.jar$/i.test(entry.name) && entry.name !== ICECLIENT_FILE) {
+    if (entry.isFile() && /^iceclient(?:-\d+\.\d+\.\d+)?\.jar(?:\.disabled)?$/i.test(entry.name) && entry.name !== ICECLIENT_FILE) {
       await fs.rm(path.join(dir, entry.name), { force: true });
     }
   }
