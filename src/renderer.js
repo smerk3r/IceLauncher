@@ -478,7 +478,6 @@ async function connectAccount() {
   setText('deviceCodeValue', '…');
   try {
     const account = await window.ice.connectAccount();
-    setText('deviceCodePanel', '');
     $('deviceCodePanel').hidden = true;
     setText('homeAccountName', account.name);
     await refreshSettings();
