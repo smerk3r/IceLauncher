@@ -10,3 +10,4 @@ packages:
   - "vendor/xmcl/packages/user"
   - "vendor/xmcl/packages/user-offline-uuid"
   - "vendor/xmcl/packages/yauzl"
+blockExoticSubdeps: false
