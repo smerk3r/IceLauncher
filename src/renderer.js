@@ -50,7 +50,8 @@ function showError(id, error) {
 
 function setBusy(value) {
   busy = Boolean(value);
-  document.querySelectorAll('#play,#createBuild,#accountButton,#installIceClient,#selectSkin,#applySkin').forEach(button => {
+  ['play', 'createBuild', 'selectSkin', 'applySkin'].forEach(id => {
+    const button = $(id);
     if (button) button.disabled = busy;
   });
 }
@@ -283,7 +284,9 @@ async function launchBuild(id) {
     await refreshBuilds();
   } catch (error) {
     showError('playStatus', error);
-    navigate('settings');
+    if (/Microsoft Client ID|Microsoft|Java|java.exe|лиценз|аккаунт/i.test(error.message || '')) {
+      setText('saveStatus', error.message);
+    }
   } finally {
     setBusy(false);
   }
@@ -473,6 +476,7 @@ async function saveMicrosoftClientId() {
 
 async function connectAccount() {
   setBusy(true);
+  $('accountButton').disabled = true;
   $('deviceCodePanel').hidden = false;
   setText('deviceCodeMessage', 'Запрашиваю код входа Microsoft…');
   setText('deviceCodeValue', '…');
@@ -486,6 +490,7 @@ async function connectAccount() {
     showError('deviceCodeMessage', error);
   } finally {
     setBusy(false);
+    await refreshAccountStatus();
   }
 }
 
@@ -691,7 +696,6 @@ $('openDeviceCode').addEventListener('click', () => {
       refreshHomeSkin(),
       refreshIceClientStatus()
     ]);
-    await loadMinecraftVersions();
     renderHomeBuild();
   } catch (error) {
     setText('playStatus', 'Ошибка запуска лаунчера: ' + error.message);
