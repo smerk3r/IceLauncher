@@ -25,6 +25,12 @@ jobs:
         run: gradle :iceclient:build
       - name: Install launcher dependencies
         run: npm install
+      - name: Verify launcher runtime dependencies
+        run: |
+          node -e "const core=require('@xmcl/core'); const installer=require('@xmcl/installer'); const user=require('@xmcl/user'); const msal=require('@azure/msal-node'); const skin=require('skinview3d'); const required=[['core.Version.parse',core.Version?.parse],['core.launch',core.launch],['installer.getVersionList',installer.getVersionList],['installer.createDefaultNodeInstallRuntime',installer.createDefaultNodeInstallRuntime],['installer.executeInstallManifest',installer.executeInstallManifest],['installer.createFabricInstallWorkflow',installer.createFabricInstallWorkflow],['installer.scanLocalJava',installer.scanLocalJava],['installer.resolveJava',installer.resolveJava],['user.MicrosoftAuthenticator',user.MicrosoftAuthenticator],['user.MojangClient',user.MojangClient],['msal.PublicClientApplication',msal.PublicClientApplication],['skinview3d.SkinViewer',skin.SkinViewer]]; const missing=required.filter(([name,value])=>typeof value==='undefined'); if(missing.length){console.error('Missing runtime APIs:',missing.map(x=>x[0]).join(', '));process.exit(1)} console.log('Launcher runtime API smoke test passed:',required.length,'exports verified');"
+      - name: Check JavaScript syntax
+        run: node --check src/main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check src/preload.js
+        shell: pwsh
       - name: Check JavaScript syntax
         run: node --check src/main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check src/preload.js
         shell: pwsh
