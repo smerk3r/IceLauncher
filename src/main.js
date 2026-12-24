@@ -186,13 +186,23 @@ ipcMain.handle('config:set', async (_, data) => {
   await persistConfig(config);
   return config;
 });
-ipcMain.handle('account:info', async () => ({
-  windowsUser: os.userInfo().username,
-  installScope: 'Current Windows user only',
-  appData: dataDir,
-  gameDirectory: (await getReadyConfig()).gameDirectory,
-  installPath: app.isPackaged ? path.dirname(app.getPath('exe')) : 'Development mode'
-}));
+ipcMain.handle('account:info', async () => {
+  const installPath = app.isPackaged ? path.dirname(app.getPath('exe')) : 'Development mode';
+  const programRoots = [process.env.ProgramW6432, process.env.ProgramFiles, process.env['ProgramFiles(x86)']]
+    .filter(Boolean).map(value => path.resolve(value));
+  const isMachineInstall = app.isPackaged && programRoots.some(root => {
+    const relative = path.relative(root, installPath);
+    return relative === '' || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
+  });
+  return {
+    windowsUser: os.userInfo().username,
+    installScope: isMachineInstall ? 'Available to all Windows users' : 'Installed for this Windows account',
+    installMode: isMachineInstall ? 'ALL USERS' : 'CURRENT USER',
+    appData: dataDir,
+    gameDirectory: (await getReadyConfig()).gameDirectory,
+    installPath
+  };
+});
 ipcMain.handle('game:open', async () => {
   try {
     await shell.openExternal('minecraft://');
