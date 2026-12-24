@@ -656,7 +656,6 @@ $('createBuild').addEventListener('click', createBuild);
 $('refreshBuilds').addEventListener('click', refreshBuilds);
 $('installIceClient').addEventListener('click', installIceClient);
 $('chooseGameFolder').addEventListener('click', chooseGameFolder);
-$('settingsChooseGameFolder').addEventListener('click', chooseGameFolder);
 $('openRootFolder').addEventListener('click', () => window.ice.openFolder('root'));
 $('accountButton').addEventListener('click', connectAccount);
 $('homeAccountButton').addEventListener('click', () => navigate('settings'));
